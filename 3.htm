@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+:root{
+ --text-color:#fff;
+ --background-color:#000;
+ --ui-background:#222;
+ --hover-color:#333;
+ --ui-foreground:#555;
+ --main-1:#fff;
+ --main-1-dark:#777;
+ --topbar-background:#333;
+ --topbar-border:#666;
+ --topbar-text-color:#fff;
+ --topbar-foreground:#555;
+ --dialog-background:#333;
+ --dialog-border:#777;
+ --dialog-text-color:#fff;
+ --dialog-foreground:#555;
+ --progbar-background:#000;
+ --progbar-value:#f0f;
+ --hl-comment:#888;
+ --hl-element:#88ffa6;
+ --hl-keyword:#ffd257;
+ --hl-function:#41f2ff;
+ --hl-variable:#dc51ff;
+ --hl-string:#4882ff;
+ --hl-js:#e09ff0;
+ --hl-include:#eb732e;
+}
+
+.inline{display:inline}
+
+body{
+ margin:0;
+ background-color:#000;
+ color:var(--text-color);
+ height: 100%;
+ font-family: sans-serif;
+}
+
+hr {
+ border:1px solid var(--ui-foreground);
+}
+
+input[type='color']{
+ margin:5px;
+ padding:0;
+ height:20px;
+ width:30px;
+}
+input{
+ margin:5px;
+ padding:0;
+}
+
+.dropdown{
+ position: relative;
+ display: inline-block;
+}
+.dropContent{
+ position: absolute;
+ z-index: 4;
+ background-color: var(--topbar-background);
+ border: 2px solid var(--topbar-border);
+ width: fit-content;
+}
+.dropContent.dropContent button{
+ white-space: nowrap;
+ margin:0;
+ border: none;
+ width:100%;
+ text-align: left;
+}
+.dropContent hr{
+ margin:2px;
+}
+
+.editor-container{
+ position: relative;
+ width: 100vw;
+}
+
+.editor{
+ flex-grow: 2;
+ width:95vw;
+ height:90vh;
+ border: 2px solid var(--ui-foreground);
+ font-family: monospace;
+ font-size: 13px;
+ line-height: 13px;
+ position: relative;
+}
+
+#FindMenu{
+ position:absolute;
+ z-index: 3;
+ background-color: var(--ui-background);
+ border:2px solid var(--ui-foreground);
+}
+#FindMenu h2{
+ display:inline-block;
+ margin:2px;
+}
+
+.line-numbers {
+ width: 40px;
+ background-color: var(--ui-background);
+ color: var(--text-color);
+ padding: 10px 4px;
+ text-align: right;
+ user-select: none;
+ overflow: hidden;
+ white-space: pre;
+ font-size: 13px;
+ font-family: monospace;
+ line-height: 13px;
+}
+
+.code {
+ position: absolute;
+ left: 48px;
+ top: 0;
+ background-color: var(--background-color);
+ color:#fff;
+ flex: 1;
+ border: none;
+ padding: 10px;
+ outline: none;
+ white-space: pre; 
+ overflow-y: auto;
+ font-family: monospace;
+ font-size: 13px;
+ line-height: 13px;
+ width: calc(100% - 68px);
+ height: calc(100% - 20px);
+}
+.txta{
+ z-index: 2;
+ background: transparent;
+ color: transparent;
+ caret-color: #fff;
+ resize: none;
+}
+.cmir{
+ z-index: 1;
+ overflow-y: auto;
+ color:var(--text-color);
+}
+
+.sideMenu{
+ max-width:30vw;
+ width:30vw;
+ border: 2px solid var(--ui-foreground);
+ background-color: var(--ui-background);
+ font-family: monospace;
+ min-height:0;
+ max-height:90vh;
+ overflow-y: scroll;
+ overflow-x: hidden;
+ transition: width 0.35s ease-in-out;
+ white-space: nowrap;
+}
+.sideMenu h1,.sideMenu pre{
+ color:var(--text-color);
+ margin:4px;
+ overflow-x: hidden;
+ white-space: nowrap;
+}
+.sideMenu h1{
+ text-align: center;
+}
+.codestats-hide{
+ width: 0;
+}
+.sideMenu button{
+ flex:1;
+ margin:0;
+ color:var(--text-color);
+ background-color: #0000;
+ border: none;
+ border-bottom: 2px solid;
+ border-image: linear-gradient(to right,var(--ui-background),var(--main-1-dark) 20%,var(--main-1-dark) 80%,var(--ui-background) 100%) 1;
+ overflow-x: hidden;
+ white-space: nowrap;
+}
+.sideMenu button:hover{
+ background-color: var(--hover-color);
+}
+.sideMenu button.SMButtonSelected{
+ border-image: linear-gradient(to right,var(--ui-background),var(--main-1) 20%,var(--main-1) 80%,var(--ui-background) 100%) 1;
+}
+.menus{
+ transition: transform 0.35s ease-in-out;
+ height:calc(100% - 37px);
+}
+.menus.Select2{
+ transform: translateX(-100%);
+}
+.codestats{
+ width:100%;
+ min-width:100%;
+ display: inline-block;
+}
+.saves{
+ width:100%;
+ min-width:100%;
+ min-height: calc(100% - 190px);
+ position: relative;
+}
+.flex{
+ display: flex;
+}
+.ProgItem{
+ border-radius: 5px;
+ padding-left:5px;
+ padding-right:5px;
+}
+.ProgItem:hover{
+ background-color: var(--hover-color);
+}
+.ProgItem.PISelected{
+ background-color:var(--ui-foreground);
+}
+
+.topbar{
+ background-color: var(--topbar-background);
+ border:2px solid var(--topbar-border);
+ padding: 0px;
+ width: calc(100vw - 4px);
+ align-content: center;
+}
+
+.topbar button,.topbar select{
+ background-color:var(--topbar-background);
+ color:var(--topbar-text-color);
+ margin: 4px;
+ border: 2px solid var(--topbar-border);
+}
+.topbar button:hover{
+ background-color: var(--topbar-foreground);
+}
+.right{
+ float: right;
+}
+.SPFooter{
+ position:absolute;
+ bottom: 0;
+ left: 0;
+ right: 0;
+ padding:5px;
+ border-top: 4px solid var(--ui-foreground);
+ background-color: var(--ui-background);
+}
+.SPFooterSmall{
+ position:absolute;
+ bottom: 5px;
+ left: 63%;
+ width: auto;
+ padding:3px;
+ border: 2px solid var(--ui-foreground);
+ background-color: #111;
+}
+.SPFooterSmall:hover{
+ cursor: pointer;
+ background-color: var(--hover-color);
+}
+.SPFooter textarea{
+ width: calc(100% - 10px);
+ resize: none;
+ background-color: var(--background-color);
+ border: 1px solid var(--ui-foreground);
+ color: var(--text-color);
+}
+.SPFooter textarea:focus{
+ border: 1px solid var(--ui-foreground);
+}
+
+.overlay{
+ z-index: 3;
+ position: absolute;
+ top: 0;
+ left: 0;
+ bottom: 0;
+ right: 0;
+}
+.bgblur{
+ backdrop-filter:blur(2px);
+}
+.flexc{
+ display: flex;
+ flex-direction: column;
+}
+.SectionContainer{
+ display: flex;
+ flex:1;
+ height:100%;
+}
+.section{
+ display: inline-block;
+ padding: 5px;
+ height:calc(100% - 32px);
+ margin:8px;
+ border: 3px solid var(--ui-foreground);
+ background-color: var(--ui-background);
+}
+
+.PreferencesOverlay{
+ position: relative;
+ width:80%;
+ height:80%;
+ left:10%;
+ top:7%;
+ background-color: var(--ui-background);
+ border: 4px solid var(--ui-foreground);
+}
+.PreferencesOverlay h1,.PreferencesOverlay h2,.PreferencesOverlay button{
+ margin:5px;
+ font-family: sans-serif;
+ color:var(--text-color);
+}
+.PreferencesOverlay h1{
+ text-align: center;
+ font-size: 30px;
+ flex-grow: 2;
+}
+.PreferencesOverlay h2{
+ font-size:20px;
+}
+.PreferencesOverlay button{
+ padding:3px;
+ width: 30px;
+ height:30px;
+ border: 2px solid var(--ui-foreground);
+ background-color: var(--ui-background);
+}
+.PreferencesOverlay button:hover{
+ background-color: var(--ui-foreground);
+}
+
+.UsedSpaceDiv{
+ margin-top: 5px;
+ position:relative;
+ width: 100%;
+ height:20px;
+}
+#VFSUsedSpace{
+ -webkit-appearance: none;
+ appearance: none;
+ width: 100%;
+ height: 100%;
+ background-color: var(--background-color);
+}
+
+#VFSUsedSpace::-webkit-progress-bar{
+ background-color: var(--progbar-background);
+}
+#VFSUsedSpace::-webkit-progress-value{
+ background-color: var(--progbar-value);
+}
+#VFSUsedSpace::-moz-progress-bar{
+ background-color: var(--progbar-value);
+}
+
+#VFSUsedSpaceOverlayText{
+ position: absolute;
+ top:50%;
+ left:50%;
+ transform: translate(-50%, -125%);
+ pointer-events: none;
+}
+
+textarea:focus{outline:none}
+
+dialog{
+ background-color: var(--dialog-background);
+ border: 2px solid var(--dialog-border);
+ border-radius: 10px;
+ color: var(--dialog-text-color);
+ font-family: monospace;
+} 
+dialog::backdrop{
+ backdrop-filter: blur(1px);
+}
+dialog button, dialog input{
+ background-color: var(--dialog-background);
+ border: 2px solid var(--dialog-border);
+ border-radius: 10px;
+ padding: 8px;
+ color: var(--dialog-text-color);
+}
+dialog input{
+ margin-bottom: 7px;
+}
+dialog button:hover{
+ background-color: var(--dialog-foreground);
+}
+
+.syn-comment{
+ color: var(--hl-comment);
+ font-style: italic;
+ line-height:0;
+}
+.syn-keyword{
+ color: var(--hl-keyword);
+ font-style: bold;
+}
+.syn-element{
+ color: var(--hl-element);
+}
+.syn-function{
+ color: var(--hl-function);
+}
+.syn-variable{
+ color: var(--hl-variable);
+}
+.syn-string{
+ color: var(--hl-string);
+}
+.syn-js{
+ color: var(--hl-js);
+}
+.syn-include{
+ color:var(--hl-include);
+ font-style: bold;
+ line-height: 0;
+}
+
+.hide{
+ display: none;
+}
+</style>
+
+</head>
+<body>
+
+<iframe id="f"style="width:100vw;height:100vh;border:0"></iframe>
+<div class="topbar">
+ <div id="FindMenu" class="hide">
+  <h2>Find</h2>
+  <input id="FindText">
+  <input type="checkbox" id="FindUseRegex" title="Use regular expressions?">
+  <button onclick="this.parentNode.classList.add('hide')" title="Close find menu">X</button>
+ </div>
+ <button onclick="load()">load</button>
+ <select onchange="onSelIncludeChange()" id="includeSel">
+  <option value="main" selected>main</option>
+  <option value="Compiled">Compiled</option>
+  <option value="Exported">Exported</option>
+ </select>
+ <div class="dropdown">
+  <button class="dropButton" onclick="this.parentNode.querySelector('.dropContent').classList.toggle('hide');const t=this.innerText;if(t.at(t.length-1)=='&#x2b9f;'){this.innerText=StrReplaceIdx(t,t.length-1,'&#x2b9d;')}else{this.innerText=StrReplaceIdx(t,t.length-1,'&#x2b9f;')}">File &#x2b9f;</button>
+  <div class="dropContent hide">
+   <button onclick="P3TImport('$bWFpbg=={};$Q29tcGlsZWQ={};$RXhwb3J0ZWQ={};')">New</button>
+   <button onclick="P3TImport('$bWFpbg=={PCFET0NUWVBFIGh0bWw+CjxodG1sPgo8aGVhZD4KCjxtZXRhIGNoYXJzZXQ9J1VURi04Jz4KPHN0eWxlPgpib2R5ewogYmFja2dyb3VuZC1jb2xvcjojMDAwOwogY29sb3I6I2ZmZjsKfQo8L3N0eWxlPgoKPC9oZWFkPgo8Ym9keT4KCgoKPC9ib2R5Pgo8L2h0bWw+};$Q29tcGlsZWQ={};$RXhwb3J0ZWQ={};')">New: Template</button>
+   <hr>
+   <button onclick="LoadNewPage()">Load Newpage</button>
+   <button onclick="document.open();document.write(retCompiled());document.close()">Load Fullpage</button>
+   <hr>
+   <button onclick="compileAll()">Compile</button>
+   <button onclick="exportAll()">Export P3T</button>
+   <button onclick="importP3T()">Import P3T</button>
+  </div>
+ </div>
+ <div class="dropdown">
+  <button class="dropButton" onclick="this.parentNode.querySelector('.dropContent').classList.toggle('hide');const t=this.innerText;if(t.at(t.length-1)=='&#x2b9f;'){this.innerText=StrReplaceIdx(t,t.length-1,'&#x2b9d;')}else{this.innerText=StrReplaceIdx(t,t.length-1,'&#x2b9f;')}">Edit &#x2b9f;</button>
+  <div class="dropContent hide">
+   <button onclick="FindMenu.classList.remove('hide')">Find</button>
+   <button onclick="">Replace</button>
+   <hr>
+   <button onclick="PreferencesOverlay.classList.remove('hide')">Preferences</button>
+  </div>
+ </div>
+ <div class="dropdown">
+  <button class="dropButton" onclick="this.parentNode.querySelector('.dropContent').classList.toggle('hide');const t=this.innerText;if(t.at(t.length-1)=='&#x2b9f;'){this.innerText=StrReplaceIdx(t,t.length-1,'&#x2b9d;')}else{this.innerText=StrReplaceIdx(t,t.length-1,'&#x2b9f;')}">Includes &#x2b9f;</button>
+  <div class="dropContent hide">
+   <button onclick="addNewInclude()">New</button>
+   <button onclick="renameSelInclude()">Rename Selected</button>
+   <button onclick="delSelInclude()">Delete Selected</button>
+  </div>
+ </div>
+ <pre id="HLSpeed" style="display: inline;">HL in -1ms</pre>
+ <button title="Toggle Side Menu" class="right" onclick="QS('.sideMenu').classList.toggle('codestats-hide')">&#x21b9;</button>
+</div>
+<div class="editor-container flex">
+ <div class="editor flex">
+  <div class="line-numbers" id="line-numbers">1</div>
+  <div class="code cmir" id="TMirror"></div>
+  <textarea class="code txta" id="n" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+ </div>
+ <div class="sideMenu">
+  <div class="flex">
+   <button id="SMButton1" onclick="this.classList.add('SMButtonSelected');SMButton2.classList.remove('SMButtonSelected');SMenus.classList.remove('Select2')" class="SMButtonSelected">Saved Programs</button>
+   <button id="SMButton2" onclick="this.classList.add('SMButtonSelected');SMButton1.classList.remove('SMButtonSelected');SMenus.classList.add('Select2')">Code Statistics</button>
+  </div>
+  <hr>
+  <div id="SMenus" class="menus flex">
+   <div class="saves">
+    <h1>Saved programs</h1>
+    <div class="flex">
+     <div style="flex-grow :3" class="flexc">
+      <div class="flex">
+       <button onclick="loadSelectedProgItem()">Load</button>
+       <button onclick="saveNewProg()">Save</button>
+       <button onclick="renameSelectedProgItem()">Rename</button>
+      </div>
+      <div class="flex">
+       <button onclick="rawLoadSelectedProgItem()">Load Raw</button>
+       <button onclick="rawSaveNewProg()">Save Raw</button>
+       <button onclick="deleteSelectedProgItem()">Delete</button>
+      </div>
+     </div>
+     <button title="Reload" style="max-width: fit-content" onclick="reloadSavedPrograms()">&#x27F3;</button>
+    </div>
+    <hr>
+    <div class="SavesList">
+     <div onclick="setSelectedProgItem(this)" class="ProgItem">If you see this, something</div>
+     <div onclick="setSelectedProgItem(this)" class="ProgItem PISelected">is wrong. Click the refresh</div>
+     <div onclick="setSelectedProgItem(this)" class="ProgItem">button above. This is a template,</div>
+     <div onclick="setSelectedProgItem(this)" class="ProgItem">not an actual LS-VFS viewer.</div>
+    </div>
+    <div id="SPFooter" class="SPFooter">
+     <h1>VFS Import/Export</h1>
+     <div class="SPImport">
+     <textarea rows="4" placeholder="VFS data here..." id="VFS-IE-TArea"></textarea>
+      <div class="flex">
+       <button onclick="exportVFS()">Export</button>
+       <button onclick="ConfirmVFSOverwrite.showModal()">Import</button>
+       <button onclick="QS('.SPFooter').classList.add('hide');QS('.SPFooterSmall').classList.remove('hide')">Close</button>
+      </div>
+     </div>
+     <div class="UsedSpaceDiv">
+      <progress id="VFSUsedSpace" value="50" max="100"></progress>
+      <p id="VFSUsedSpaceOverlayText">Used Space: 0 KiB / 0 KiB</p>
+     </div>
+    </div>
+    <div onclick="this.classList.add('hide');SPFooter.classList.remove('hide')" class="SPFooterSmall hide">
+     ^^^
+    </div>
+   </div>
+   <div class="codestats">
+    <h1>Code Statistics</h1>
+    <hr>
+    <pre id="codestats">Type code to see statistics.</pre>
+   </div>
+  </div>
+ </div>
+ <div id="PreferencesOverlay" class="overlay bgblur hide">
+  <div class="PreferencesOverlay flexc">
+   <div class="flex">
+    <h1>Preferences</h1><button onclick="PreferencesOverlay.classList.add('hide')">X</button>
+   </div>
+   <div class="SectionContainer">
+    <div class="section">
+     <div class="flex">
+      <h2 class="inline">Theme</h2>
+      <button class="right" title="Reload theme" onclick="loadTheme()">&#x27F3;</button>
+     </div>
+     <div class="flex">
+      <div>
+       <span>Text</span><input type="color" onchange="document.documentElement.style.setProperty('--text-color',event.target.value);SaveThemeColors()" prop="--text-color" value="#ffffff"><br>
+       <span>Background</span><input type="color" onchange="document.documentElement.style.setProperty('--background-color',event.target.value);SaveThemeColors()" prop="--background-color" value="#000000"><br>
+       <span>UI background</span><input type="color" onchange="document.documentElement.style.setProperty('--ui-background',event.target.value);SaveThemeColors()" prop="--ui-background" value="#222222"><br>
+       <span>Hover</span><input type="color" onchange="document.documentElement.style.setProperty('--hover-color',event.target.value);SaveThemeColors()" prop="--hover-color" value="#333333"><br>
+       <span>UI foreground</span><input type="color" onchange="document.documentElement.style.setProperty('--ui-foreground',event.target.value);SaveThemeColors()" prop="--ui-foreground" value="#555555"><br>
+       <span>Main</span><input type="color" onchange="document.documentElement.style.setProperty('--main-1',event.target.value);SaveThemeColors()" prop="--main-1" value="#ffffff"><br>
+       <span>Main dark</span><input type="color" onchange="document.documentElement.style.setProperty('--main-1-dark',event.target.value);SaveThemeColors()" prop="--main-1-dark" value="#777777"><br>
+       <span>Topbar - Background</span><input type="color" onchange="document.documentElement.style.setProperty('--topbar-background',event.target.value);SaveThemeColors()" prop="--topbar-background" value="#333333"><br>
+       <span>Topbar - Border</span><input type="color" onchange="document.documentElement.style.setProperty('--topbar-border',event.target.value);SaveThemeColors()" prop="--topbar-border" value="#666666"><br>
+       <span>Topbar - Text</span><input type="color" onchange="document.documentElement.style.setProperty('--topbar-text-color',event.target.value);SaveThemeColors()" prop="--topbar-text-color" value="#ffffff"><br>
+       <span>Topbar - Foreground</span><input type="color" onchange="document.documentElement.style.setProperty('--topbar-foreground',event.target.value);SaveThemeColors()" prop="--topbar-foreground" value="#555555"><br>
+       <span>Dialog - Background</span><input type="color" onchange="document.documentElement.style.setProperty('--dialog-background',event.target.value);SaveThemeColors()" prop="--dialog-background" value="#333333"><br>
+       <span>Dialog - Border</span><input type="color" onchange="document.documentElement.style.setProperty('--dialog-border',event.target.value);SaveThemeColors()" prop="--dialog-border" value="#777777"><br>
+       <span>Dialog - Text</span><input type="color" onchange="document.documentElement.style.setProperty('--dialog-text-color',event.target.value);SaveThemeColors()" prop="--dialog-text-color" value="#ffffff"><br>
+      </div>
+      <div>
+       <span>Progress bar - Background</span><input type="color" onchange="document.documentElement.style.setProperty('--progbar-background',event.target.value);SaveThemeColors()" prop="--progbar-background" value="#000000"><br>
+       <span>Progress bar - Value</span><input type="color" onchange="document.documentElement.style.setProperty('--progbar-value',event.target.value);SaveThemeColors()" prop="--progbar-value" value="#ff00ff"><br>
+       <span>Dialog - Foreground</span><input type="color" onchange="document.documentElement.style.setProperty('--dialog-foreground',event.target.value);SaveThemeColors()" prop="--dialog-foreground" value="#555555"><br>
+       <span>SyntaxHL - Comment</span><input type="color" onchange="document.documentElement.style.setProperty('--hl-comment',event.target.value);SaveThemeColors()" prop="--hl-comment" value="#888888"><br>
+       <span>SyntaxHL - Element</span><input type="color" onchange="document.documentElement.style.setProperty('--hl-element',event.target.value);SaveThemeColors()" prop="--hl-element" value="#88ffa6"><br>
+       <span>SyntaxHL - Keyword</span><input type="color" onchange="document.documentElement.style.setProperty('--hl-keyword',event.target.value);SaveThemeColors()" prop="--hl-keyword" value="#ffd257"><br>
+       <span>SyntaxHL - Function</span><input type="color" onchange="document.documentElement.style.setProperty('--hl-function',event.target.value);SaveThemeColors()" prop="--hl-function" value="#41f2ff"><br>
+       <span>SyntaxHL - Variable</span><input type="color" onchange="document.documentElement.style.setProperty('--hl-variable',event.target.value);SaveThemeColors()" prop="--hl-variable" value="#dc51ff"><br>
+       <span>SyntaxHL - String</span><input type="color" onchange="document.documentElement.style.setProperty('--hl-string',event.target.value);SaveThemeColors()" prop="--hl-string" value="#4882ff"><br>
+       <span>SyntaxHL - JS_Uncolored</span><input type="color" onchange="document.documentElement.style.setProperty('--hl-js',event.target.value);SaveThemeColors()" prop="--hl-js" value="#e09ff0"><br>
+       <span>SyntaxHL - Include</span><input type="color" onchange="document.documentElement.style.setProperty('--hl-include',event.target.value);SaveThemeColors()" prop="--hl-include" value="#eb732e"><br>
+      </div>
+     </div>
+    </div>
+    <div class="section">
+     <h2>Filesystem</h2>
+     <span>Show internal files (__InternalFileName)</span><input id="ShowInternalFiles" type="checkbox" onclick="setPref('ShowInternalFiles',this.checked);reloadSavedPrograms()"><br>
+     <span>Show hidden files (_HiddenFileName)</span><input id="ShowHiddenFiles" type="checkbox" onclick="setPref('ShowHiddenFiles',this.checked);reloadSavedPrograms()">
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<dialog id="ConfirmDelete">
+ <p>Continue deletion?</p>
+ <form method="dialog" autocomplete="off">
+  <button value="no">No</button>
+  <button value="yes">Yes</button>
+ </form>
+</dialog>
+
+<dialog id="ChooseIncludeName">
+ <p>Include name:</p>
+ <form method="dialog" autocomplete="off">
+  <input type="text" id="NewIncludeName" required><br>
+  <button type="submit" value="confirm">Confirm</button>
+  <button type="submit" value="cancel" formnovalidate>Cancel</button>
+ </form>
+</dialog>
+
+<dialog id="ImportP3T">
+ <p>Paste P3T here:</p>
+ <form method="dialog" autocomplete="off">
+  <input type="text" id="P3TData" required><br>
+  <button type="submit" value="confirm">Import</button>
+  <button type="submit" value="cancel" formnovalidate>Cancel</button>
+ </form>
+</dialog>
+
+<dialog id="NameNewSave">
+ <p>What should this save be called?</p>
+ <form method="dialog" autocomplete="off">
+  <input type="text" id="NewSaveName" required><br>
+  <button type="submit" value="confirm">Save</button>
+  <button type="submit" value="cancel" formnovalidate>Cancel</button>
+ </form>
+</dialog>
+
+<dialog id="ConfirmSaveOverwrite">
+ <p>A save with this name already exists. Overwrite it?</p>
+ <form method="dialog" autocomplete="off">
+  <button value="no">No</button>
+  <button value="yes">Yes</button>
+ </form>
+</dialog>
+
+<dialog id="ConfirmVFSOverwrite">
+ <p>Importing a VFS will overwrite the\ncurrent VFS data! Contimue?</p>
+ <form method="dialog" autocomplete="off">
+  <button value="no">No</button>
+  <button value="yes">Yes</button>
+ </form>
+</dialog>
+
+<dialog id="DontDeleteMain">
+ <p>Cannot delete or rename main, Exported, or Compiled!</p>
+ <form method="dialog">
+  <button>OK</button>
+ </form>
+</dialog>
+
+<!-- Inception 14 (No-LV) -->
+<script>try{
+wint=window.top;
+doct=wint.document;
+function HTMLSafe(t){if(t===undefined){return ''};M={'&':'&amp;','<':'&lt;','>':'&gt','"':'&quot;',"'":'&#039;'};return t.replace(/[&<>"'"]/g,m=>M[m])};
+function InceptionifyDOMElement(l){l.ID=(S)=>InceptionifyDOMElement(l.getElementById(S));l.QS=(S)=>InceptionifyDOMElement(l.querySelector(S));l.EvListen=function(v,f){l.addEventListener(v,f)};l.v=function(v){if(v!==undefined){if(l.value!==undefined){l.value=v}else{l.innerHTML=v}}else{if(l.value!==undefined){return l.value}else{return l.innerHTML}}};return l};
+function ID(I){return InceptionifyDOMElement(document.getElementById(I))};
+function QS(S){return InceptionifyDOMElement(document.querySelector(S))};
+function Title(t){if(doct.head.querySelector('title')==null){E=document.createElement('title');E.innerHTML=t;doct.head.append(E);}else{doct.head.querySelector('title').innerHTML=t}};
+function StrReplaceIdx(t,n,c){return t.slice(0,n)+c+t.slice(n+1)}
+function EvListen(t,f){document.addEventListener(t,f)}
+function L2D(S1,S2,E1,E2,f){i=0;for(i1=S1;i1<E1;i1++){for(i2=S2;i2<E2;i2++){f(i1,i2,i);i++}}}
+function StrReverse(t){o='';for(i=0;i<t.length;i++){o+=t[t.length-i-1]}return o}
+function btoas(t){return btoa(String.fromCharCode(...new TextEncoder().encode(t)));}
+function atobs(t){return new TextDecoder().decode(Uint8Array.from(atob(t),(c)=>c.charCodeAt(0)));}
+function CAlert(header,...text){const d=document.createElement('dialog');d.className='CAlert';const h=document.createElement('h1');h.innerHTML=header;const t=document.createElement('p');t.innerHTML=text.reduce((c,v)=>{return c+' '+v});const b=document.createElement('button');b.innerText='OK';d.append(h);d.append(t);d.append(b);document.documentElement.append(d);d.showModal();return new Promise((R)=>{b.addEventListener('click',()=>{d.remove();R()})})}
+function AsyncWait(s){return new Promise((res)=>{setTimeout(res,s)})};
+function AddNewElement(p,e){e=document.createElement(e);p.append(e);return e}
+}catch(e){alert('Inception error: '+e.stack)}</script>
+
+<script>
+Title('3.htm');
+// Define element references.
+const TextArea             = ID('n');
+const TextAreaMirror       = ID('TMirror');
+const FRAME                = ID('f');
+const LineNums             = ID('line-numbers');
+const IncludeSel           = ID('includeSel');
+const ConfirmDeleteDialog  = ID('ConfirmDelete');
+const ChooseIncludeName    = ID('ChooseIncludeName');
+const NewIncludeName       = ID('NewIncludeName');
+const DontDeleteMain       = ID('DontDeleteMain');
+const ImportP3T            = ID('ImportP3T');
+const P3TData              = ID('P3TData');
+const NameNewSave          = ID('NameNewSave');
+const NewSaveName          = ID('NewSaveName');
+const ConfirmSaveOverwrite = ID('ConfirmSaveOverwrite');
+const HLSpeed              = ID('HLSpeed');
+const CodeStats            = ID('codestats');
+const EITextBox            = ID('VFS-IE-TArea');
+const ConfirmVFSOverwrite  = ID('ConfirmVFSOverwrite');
+const VFSUsedSpaceText     = ID('VFSUsedSpaceOverlayText');
+const VFSUsedSpaceBar      = ID('VFSUsedSpace');
+const SavesList            = QS('.SavesList');
+const IncludeRegex         = /@Include (?<inclname>.*);/g;
+const IncludeVfsRegex      = /@IncludeVFS (?<inclname>.*);/g;
+const IncludeUrlRegex      = /@IncludeURL (?<inclname>.*);/g;
+const AutofillPairs        = {'[':']','{':'}','(':')',"'":"'",'"':'"','`':'`'};
+var Includes               = {'main':'','Compiled':'','Exported':''};
+var CurrentInclude         = 'main';
+var LastTextAreaSelStart   = 0;
+var LastTextAreaSelEnd     = 0;
+var SelectedSavedProgram   = QS('.ProgItem.PISelected');
+var Libraries              = {};
+
+window.addEventListener('beforeunload',(e)=>{
+ saveCurrentToProg('_LastSession');
+ e.preventDefault();
+ e.returnValue='';
+});
+
+var MaxLSSize='fuck you, you can no longer be undefined';
+(function(){
+ let t=0;l=localStorage;for(k of Object.keys(l)){t+=new TextEncoder().encode(l[k]).length*2};
+ const SizeTestKey='__SIZETEST-'+Math.random();
+ let dat='e';
+ delete localStorage[SizeTestKey];
+ try{
+  while(1){
+   localStorage[SizeTestKey]=dat;
+   dat+=dat;
+  }
+ }catch(e){
+  try{
+   let curLen=dat.length/2;
+   let step=curLen/2;
+   let finalLen=curLen;
+   while (step>=1){
+    try{
+     localStorage[SizeTestKey]='e'.repeat(finalLen+step);
+     finalLen+=step;
+    }catch(e){};
+    step=Math.floor(step/2);
+   }
+   const tBytes=finalLen*2+t;
+   MaxLSSize=(tBytes/1024).toFixed(2);
+  }catch(e){alert(e+'\n'+e.stack)}
+ }
+ delete localStorage[SizeTestKey];
+})();
+
+const props=[
+'--text-color',
+'--background-color',
+'--ui-background',
+'--hover-color',
+'--ui-foreground',
+'--main-1',
+'--main-1-dark',
+'--topbar-background',
+'--topbar-border',
+'--topbar-text-color',
+'--topbar-foreground',
+'--dialog-background',
+'--dialog-border',
+'--dialog-text-color',
+'--dialog-foreground',
+'--hl-comment',
+'--hl-element',
+'--hl-keyword',
+'--hl-function',
+'--hl-variable',
+'--hl-string',
+'--hl-js',
+'--hl-include',
+'--progbar-background',
+'--progbar-value'
+]
+function SaveThemeColors(){
+ let ColSaveFile='';
+ for (const prop of props){
+  const cval=document.querySelector(`input[type="color"][prop="${prop}"]`).value;
+  ColSaveFile+=`${prop}:${cval},`;
+ }
+ localStorage['__ThemeSave']=StrReplaceIdx(ColSaveFile,ColSaveFile.length-1,'');
+}
+function loadTheme(){
+ let ColSaveFile=localStorage['__ThemeSave'].split(',');
+ for (const col of ColSaveFile){
+  const prop=col.split(':')[0];
+  const cval=col.split(':')[1];
+  document.querySelector(`input[type="color"][prop="${prop}"]`).value=cval;
+  document.documentElement.style.setProperty(prop,cval);
+ }
+}
+try{
+ loadTheme();
+}catch(e){
+ alert(`An error occurred while loading themes, so the theme save file will be reset. If this is your first time loading 3.htm, this is completely normal.\n\nError: ${e}\n${e.stack}`)
+ SaveThemeColors();
+}
+
+if (localStorage['__Preferences']===undefined ){localStorage['__Preferences']=''}
+
+function getPref(name){
+ let cPrefsList=localStorage['__Preferences'].split(',');
+ let cPrefs={};
+ cPrefsList.forEach((v)=>{
+  cPrefs[v.split(':')[0]]=v.split(':')[1];
+ })
+ return cPrefs[name];
+}
+
+function setPref(name, value){
+ let cPrefsList=localStorage['__Preferences'].split(',');
+ let cPrefs={};
+ cPrefsList.forEach((v)=>{
+  cPrefs[v.split(':')[0]]=v.split(':')[1];
+ })
+ cPrefs[name]=value;
+ console.log(cPrefs);
+ let cPrefsStr='';
+ Object.keys(cPrefs).forEach((v)=>{cPrefsStr+=`${v}:${cPrefs[v]},`});
+ localStorage['__Preferences']=StrReplaceIdx(cPrefsStr,cPrefsStr.length,'');
+}
+
+ID('ShowInternalFiles').checked=getPref('ShowInternalFiles');
+ID('ShowHiddenFiles').checked=getPref('ShowHiddenFiles');
+
+function P3TImport(dat){
+ const SectionRegex = /\$(?<incl>[a-zA-Z0-9+/=]+){(?<idat>[a-zA-Z0-9+/=]*)};\n?/g;
+ TextArea.value='';
+ Includes={'main':'','Compiled':'','Exported':''};
+ CurrentInclude='main';
+ IncludeSel.innerHTML='<option value="main" selected>main</option><option value="Compiled">Compiled</option><option value="Exported">Exported</option>';
+ [...dat.matchAll(SectionRegex)].forEach(match=>{
+  var {incl,idat} = match.groups;
+  incl=atobs(incl);
+  idat=atobs(idat);
+  Includes[incl]=idat;
+  if (incl=='main'){TextArea.value=idat};
+  if (!IncludeSel.querySelector(`option[value='${incl}']`)){IncludeSel.innerHTML+=`<option value="${incl}">${incl}</option>`};
+ })
+ textAreaUpdate();
+}
+
+function onSelIncludeChange(){
+ let includeName = IncludeSel.value;
+ changeSelInclude(includeName);
+}
+
+// Saves the currently selected include and swaps to the one
+// given by includeName.
+function changeSelInclude(includeName){
+ Includes[CurrentInclude]=TextArea.value;
+ CurrentInclude=includeName;
+ TextArea.value=Includes[CurrentInclude];
+ IncludeSel.value=CurrentInclude;
+ textAreaUpdate();
+}
+
+// Just opens the prompt for naming an include.
+function addNewInclude(){
+ ChooseIncludeName.QS('form').reset();
+ ChooseIncludeName.showModal();
+}
+// Handle the callback for the include naming prompt.
+ChooseIncludeName.EvListen('close',()=>{
+ if (ChooseIncludeName.returnValue=='cancel'){return}
+ const includeName = NewIncludeName.value;
+ if (Object.hasOwn(Includes,includeName)){alert(`Include "${includeName}" already exists!`)}
+ else {
+  if (isRenameNotNew){
+   isRenameNotNew=0;
+   if(CurrentInclude=='main'||CurrentInclude=='Compiled'||CurrentInclude=='Exported'){DontDeleteMain.showModal();return}
+   Includes[includeName]=TextArea.value;
+   delete Includes[CurrentInclude];
+   const option=document.querySelector(`#includeSel option[value="${CurrentInclude}"]`);
+   if (option){option.remove()}
+   CurrentInclude=includeName;
+   TextArea.value=Includes[CurrentInclude];
+   IncludeSel.innerHTML+=`<option value="${includeName}">${includeName}</option>`;
+   IncludeSel.value=CurrentInclude;
+   textAreaUpdate();
+  }else{
+   Includes[includeName]='';
+   IncludeSel.innerHTML+=`<option value="${includeName}">${includeName}</option>`;
+   changeSelInclude(includeName);
+  }
+ }
+})
+
+function renameSelInclude(){
+ isRenameNotNew=1;
+ ChooseIncludeName.QS('form').reset();
+ ChooseIncludeName.showModal();
+}
+
+// Ensures that the user is not trying to delete a protected
+// include, and then opens the confirm dialog.
+function delSelInclude(){
+ if(CurrentInclude=='main'||CurrentInclude=='Compiled'||CurrentInclude=='Exported'){DontDeleteMain.showModal()}
+ else{
+  ConfirmDeleteDialog.QS('form').reset();
+  ConfirmDeleteDialog.showModal();
+ }
+}
+// Deletes the selected include if the user chose "Yes".
+ConfirmDeleteDialog.EvListen('close',()=>{
+ if (ConfirmDeleteDialog.returnValue=='yes'){
+  delete Includes[CurrentInclude];
+  const option=document.querySelector(`#includeSel option[value="${CurrentInclude}"]`);
+  if (option){option.remove()}
+  CurrentInclude='main';
+  TextArea.value=Includes['main'];
+  IncludeSel.value='main';
+  textAreaUpdate();
+ }
+});
+
+// Default syntax highlighting.
+function synHLWinElem(str){
+ var formattedStr="";
+ var language='HTML';
+ var commentType=0; // 0: None, 1: Singleline, 2: Multiline
+ var stringType=0; // 0: None, 1: '', 2: "", 3: ``
+ var variableNames=[];
+ var functionNames=[];
+ const tokens = str.split(/([^a-zA-Z0-9_])/);
+ for (idx=0;idx<tokens.length;idx++){if(tokens[idx]===''){tokens.splice(idx,1)}}
+ let i=0;
+ while (i<tokens.length){
+  var curToken=tokens[i];
+
+  if (language=='HTML' && /[a-zA-Z0-9!]+/.test(curToken) && commentType==0 && (tokens[i-1]=='<' || (tokens[i-2]=='<'&&tokens[i-1]=='/'))){
+   formattedStr+=`<span class="syn-element">${curToken}</span><span class="syn-keyword">`;
+   while (tokens[i+1]!=='>'||stringType==2){
+    i++;
+    if (tokens[i]==='"'&&stringType==0){stringType=2;formattedStr+=`<span class='syn-string'>${HTMLSafe(tokens[i])}`;i++}
+    if (tokens[i]==="'"&&stringType==0){stringType=1;formattedStr+=`<span class='syn-string'>${HTMLSafe(tokens[i])}`;i++}
+    formattedStr+=HTMLSafe(tokens[i]);
+    if (tokens[i]==='"'&&stringType==2){stringType=0;formattedStr+=`</span>`}
+    if (tokens[i]==="'"&&stringType==1){stringType=0;formattedStr+='</span>'}
+   }
+   formattedStr+='</span>';
+   curToken='';
+  }
+
+  // JS Single-Line comments
+  if (tokens.slice(i,i+2).join('') == '//' && commentType==0 && language=='JS'){
+   formattedStr+='<span class="syn-comment">/';
+   while (tokens[i]!=='\n'){
+    i++;
+    formattedStr+=HTMLSafe(tokens[i]);
+   }
+   curToken='';
+   formattedStr+='</span>';
+  }
+
+  // Strings
+  if (language=='JS'&&(curToken=='"' || curToken=="'")&&stringType==0){
+   formattedStr+=`<span class='syn-string'>${curToken}`;
+   if (tokens[i]=='"'){stringType=2}
+   if (tokens[i]=="'"){stringType=1}
+   while (stringType!==0&&i<=tokens.length){
+    i++;
+    let escCondition=(tokens[i-1]==='\\'&&tokens[i-2]!=='\\');
+    if (tokens[i]=='"'&&stringType==2&&!escCondition){stringType=0}
+    if (tokens[i]=="'"&&stringType==1&&!escCondition){stringType=0}
+    formattedStr+=HTMLSafe(tokens[i]);
+   }
+   formattedStr+='</span>';
+   curToken='';
+  }
+
+  // Variable declarations
+  if (['var','let','const'].includes(curToken) && tokens[i+1]==' '&&language=='JS'){
+   formattedStr+=`<span class='syn-keyword'>${curToken}</span> `;
+   curToken='';
+   i+=1;
+   while (tokens[i]==' '){if(tokens[i]!==' ')formattedStr+=' ';i++};
+   if (!['(',')','[',']','{','}','<','>'].includes(tokens[i])){
+    formattedStr+=`<span class='syn-variable'>${tokens[i]}</span>`;
+    if (!variableNames.includes(tokens[i])){variableNames.push(tokens[i])}
+   }else{
+    formattedStr+=HTMLSafe(tokens[i]);
+   }
+  }
+
+  // Function definitions
+  if (language=='JS'&&curToken=='function'&&stringType==0){
+   curToken='';
+   formattedStr+=`<span class='syn-keyword'>function</span>`;
+   i++;
+   while (tokens[i]==' '){if(tokens[i]===' ')formattedStr+=' ';i++};
+   if (!['(',')','[',']','{','}','<','>'].includes(tokens[i])){
+    formattedStr+=`<span class='syn-function'>${tokens[i]}</span>`;
+    if (!functionNames.includes(tokens[i])){functionNames.push(tokens[i])}
+   }else{
+    formattedStr+=HTMLSafe(tokens[i]);
+   }
+  }
+  
+  // HL Function calls
+  if (language=='JS'&&(functionNames.includes(curToken)||tokens[i-1]=='.'&&/[a-zA-Z0-9]/.test(curToken))&&tokens[i+1]=='('){
+   formattedStr+=`<span class='syn-function'>${curToken}</span>`;
+   curToken='';
+  }
+  // HL Function as variable (no parens)
+  else if (language=='JS'&&(functionNames.includes(curToken)||tokens[i-1]=='.'&&/[a-zA-Z0-9]/.test(curToken))){
+   formattedStr+=`<span class='syn-variable'>${curToken}</span>`;
+   curToken='';
+  }
+
+  // Highlight all variables
+  if (variableNames.includes(curToken)&&language=='JS'){
+   formattedStr+=`<span class='syn-variable'>${curToken}</span>`;
+   curToken='';
+  }
+
+  // Highlight includes
+  if (tokens[i-1]==='@'&&curToken=='Include'){
+   formattedStr+='<span class="syn-include">Include</span><span class="syn-variable">';
+   i++;
+   curToken='';
+   while (tokens[i]!==';'&&i<tokens.length){formattedStr+=HTMLSafe(tokens[i]);i++}
+   if(tokens[i]===';')curToken=';';
+   formattedStr+='</span>';
+  }
+  if (tokens[i-1]==='@'&&curToken=='IncludeVFS'){
+   formattedStr+='<span class="syn-include">IncludeVFS</span><span class="syn-variable">';
+   i++;
+   curToken='';
+   while (tokens[i]!==';'&&i<tokens.length){formattedStr+=HTMLSafe(tokens[i]);i++}
+   if(tokens[i]===';')curToken=';';
+   formattedStr+='</span>';
+  }
+
+  // this shit is insane
+  // i have to use \/ instead of just /
+  // because if i dont, it will think that the <\/script> is
+  // an actual way to end the script.
+  // the syntax highlighting is smarter than that, but the
+  // JS engine and type checker arent.
+  // I mean wtf. I even had to do it in this comment chain.
+  // Anyways this is JS -> HTML language swap
+  if (tokens.slice(i,i+4).join('') == '<\/script>' && commentType==0 && language=='JS'){formattedStr+='</span>';language='HTML'}
+
+  // HTML comment start
+  if (tokens.slice(i,i+4).join('') == '<!--' && language=='HTML'){commentType=2;formattedStr+='<span class="syn-comment">'}
+
+  // add current token
+  formattedStr+=HTMLSafe(curToken);
+
+  // HTML -> JS language swap
+  if (tokens.slice(i,i+3).join('') == '<script>' && commentType==0 && language=='HTML'){formattedStr+='<span class="syn-element">script</span>&gt;<span class="syn-js">';i+=2;language='JS'}
+  
+  // HTML comment end
+  if (tokens.slice(i,i+3).join('') == '-->' && commentType==2 && language=='HTML'){commentType=0;formattedStr+='-></span>';i+=2}
+
+  i++;
+ }
+
+ return [formattedStr,variableNames,functionNames];
+}
+
+window.synhl=synHLWinElem;
+function applySyntaxHighlight(str){
+ // Determining what to sanitize will be the HL function's
+ // job, as trying to use HTMLSafe here will just cause odd
+ // tokens in token-based HL functions. Example:
+ // <p>Hello!</p>
+ // would be sanitized and the HL func would get 
+ // &lt;p&gt;Hello!&lt;/p&gt;
+ // which would be quite confusing for the HL dev.
+ //const M={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
+ //str = str.replace(/[&<>"']/g,(m)=>M[m]);
+ 
+ const start=performance.now();
+ var h=window.synhl(str);
+ const end=performance.now();
+ HLSpeed.innerText=`HL in ${(end-start).toFixed(3)}ms`;
+ return h;
+}
+
+// Updates the line numbers.
+function updLineNums(){
+ const lineCount = TextArea.value.split('\n').length;
+ let numstring = '';
+ for (i=1;i<=lineCount;i++){
+  numstring+=`${i}\n`;
+ }
+ LineNums.innerText=numstring;
+}
+
+function updateLastTextAreaValues(){
+ LastTextAreaSelStart=TextArea.selectionStart;
+ LastTextAreaSelEnd=TextArea.selectionEnd;
+ LastTextAreaSelText=TextArea.value.slice(LastTextAreaSelStart,LastTextAreaSelEnd);
+}
+
+TextArea.EvListen('keydown',(e)=>{
+ updateLastTextAreaValues();
+});
+
+// Input handling for textarea
+// Autofills pairs
+TextArea.EvListen('input', (e)=>{
+ // let curContent=TextArea.value;
+ // let selStart=LastTextAreaSelStart+1;
+ // let selEnd=LastTextAreaSelEnd+1;
+ // if (e.inputType==='insertText'){
+ //  let exChr=AutofillPairs[e.data];
+ //  if (exChr!==undefined){
+ //   if (selStart!=selEnd){
+ //    console.log(curContent,curContent.slice(selEnd-2),selEnd-2);
+ //    curContent=`${curContent.slice(0,selStart)}${LastTextAreaSelText}${exChr}${curContent.slice(selEnd-2)}`;
+ //   }else{
+ //    curContent=`${curContent.slice(0,selStart)}${exChr}${curContent.slice(selStart)}`;
+ //   }
+ //  }
+ //  TextArea.value=curContent;
+ //  if (selStart==selEnd||exChr===undefined){
+ //   TextArea.selectionStart=selStart;
+ //   TextArea.selectionEnd=selStart;
+ //  }else{
+ //   TextArea.selectionStart=selStart-1;
+ //   TextArea.selectionEnd=selEnd+1;
+ //  }
+ //  updateLastTextAreaValues();
+ // }
+ // if (e.inputType=='deleteContentBackward'){
+ //  TextArea.selectionStart=selStart-(1 + (selStart==selEnd));
+ //  TextArea.selectionEnd=selStart-(1 + (selStart==selEnd));
+ //  updateLastTextAreaValues()
+ // }
+ textAreaUpdate();
+});
+
+// Updates the line numbers and applies syntax HL.
+// & updates codestats.
+function textAreaUpdate(){
+ const updStart=performance.now();
+
+ // Update editor & get synhl variables
+ updLineNums();
+ let hlReturn=applySyntaxHighlight(TextArea.value);
+ TextAreaMirror.innerHTML=hlReturn[0]+'\n';
+
+ // Define CodeStats statistics
+ const CS_size_current_lines=TextArea.value.split('\n').length;
+ const CS_size_current_chars=TextArea.value.length;
+ const CS_size_current_bytes=new TextEncoder().encode(TextArea.value).length
+ const C_COMPILED=retCompiled();
+ const CS_size_all_lines=C_COMPILED.split('\n').length;
+ const CS_size_all_chars=C_COMPILED.length;
+ const CS_size_all_bytes=new TextEncoder().encode(C_COMPILED).length
+ const CS_includes_count_all=Object.keys(Includes).length;
+ const CS_includes_count_no_ce=Object.keys(Includes).length-2;
+ const CS_variables_count=hlReturn[1].length;
+ const CS_variables=hlReturn[1].join('\n ');
+ const CS_functions_count=hlReturn[2].length;
+ const CS_functions=hlReturn[2].join('\n ');
+
+ // Get performance end & display stats
+ const updEnd=performance.now();
+ const updTime=(updEnd-updStart).toFixed(3);
+ CodeStats.innerText=`Editor update in ${updTime}ms\n\nSize (current include):\n lines: ${CS_size_current_lines}\n chars: ${CS_size_current_chars}\n filesize: ${CS_size_current_bytes} B / ${(CS_size_current_bytes/1024).toFixed(2)} KiB\nSize (main & all used includes):\n lines: ${CS_size_all_lines}\n chars: ${CS_size_all_chars}\n filesize: ${CS_size_all_bytes} B / ${(CS_size_all_bytes/1024).toFixed(2)} KiB\nIncludes:\n with C&E: ${CS_includes_count_all}\n w/o C&E: ${CS_includes_count_no_ce}\nVariables (${CS_variables_count}):\n ${CS_variables}\nFunctions (${CS_functions_count}):\n ${CS_functions}`;
+}
+
+// Align the scroll of the real textarea and the HL div.
+TextArea.EvListen('scroll', ()=>{
+ LineNums.scrollTop=TextArea.scrollTop;
+ TextAreaMirror.scrollTop=TextArea.scrollTop;
+ TextAreaMirror.scrollLeft=TextArea.scrollLeft;
+});
+
+function compileLoop(cSource,cIncludes){
+ while (IncludeRegex.test(cSource)){
+  cSource=cSource.replace(IncludeRegex,(...args)=>{
+   return compileLoop(cIncludes[args[args.length-1].inclname],cIncludes);
+  })
+ }
+ while(IncludeVfsRegex.test(cSource)){
+  cSource=cSource.replace(IncludeVfsRegex,(...args)=>{
+   const dat=localStorage[args[args.length-1].inclname];
+   const SectionRegex=/\$(?<incl>[a-zA-Z0-9+/=]+){(?<idat>[a-zA-Z0-9+/=]*)};\n?/g;
+   let TempIncludes={'main':'','Compiled':'','Exported':''};
+   [...dat.matchAll(SectionRegex)].forEach(match=>{
+    var {incl,idat}=match.groups;
+    incl=atobs(incl);
+    idat=atobs(idat);
+    TempIncludes[incl]=idat;
+   })
+   return compileLoop(TempIncludes['main'],TempIncludes);
+  })
+ }
+ return cSource;
+}
+// "Compiles" program. Currently only replaces all @Include
+// statements with the given include. Will use a minifier
+// later.
+function retCompiled(){
+ if(CurrentInclude=='main'){Includes['main']=TextArea.value}
+ let Compiled=Includes['main'];
+ Compiled = compileLoop(Compiled,Includes);
+ return Compiled;
+}
+
+// Function for saving compiled code.
+function compileAll(){
+ //Compiled = Compiled.replace(/\n[\s]+/g,'\n');
+ //Compiled = Compiled.replace(/\n[\n]+/g,'\n');
+ //Compiled = Compiled.replace(/\/\/.*/g,'');
+ //Compiled = Compiled.replace(/\/\*[\s\S]+?\*\//g,'');
+ //Compiled = Compiled.replace(/<\!--[\s\S]+?-->/g,'');
+ //Compiled = Compiled.replace(/;\n/g,';');
+ //Compiled = Compiled.replace(/{\n[\s]+/g,'{');
+ //Compiled = Compiled.replace(/\n}/g,'}');
+ //Compiled = Compiled.replace(/,\n/g,',');
+ //Compiled = Compiled.replace(/{\n/g,'{');
+ //Compiled = Compiled.replace(/}\nfunction /g,'}function ')
+ Includes['Compiled']=retCompiled();
+ changeSelInclude('Compiled');
+}
+
+function retExportFMT(){
+ if(CurrentInclude=='main'){Includes['main']=TextArea.value}
+ let exp='';
+ for (const [k,v] of Object.entries(Includes)){
+  exp+=`$${btoas(k)}{${btoas(v)}};`;
+ }
+ return exp;
+}
+// Saves all includes using P3T format to the Export include
+function exportAll(){
+ Includes['Exported']=retExportFMT();
+ changeSelInclude('Exported');
+}
+
+async function reloadSavedPrograms(){
+ let showHidden=getPref('ShowHiddenFiles');
+ let showInternal=getPref('ShowInternalFiles');
+ console.log(showHidden,showInternal);
+ let selectedSave=SelectedSavedProgram.getAttribute('progname');
+ if (!Object.keys(localStorage).includes(selectedSave))selectedSave=null;
+ SavesList.innerHTML='';
+ let i=0;
+ for (const k of Object.keys(localStorage).sort((a, b) => {return a.localeCompare(b)})){
+  if (k.at(1)=='_'&&showInternal=="false"){console.log('skipping internal '+k);continue}
+  if (k.at(0)=='_'&&showHidden=="false"&&k.at(1)!=='_'){console.log('Skipping hidden '+k);continue}
+  let size=new TextEncoder().encode(localStorage[k]).length*2;
+  if (size<1024){size=`${size} B`}
+  else{size=`${(size/1024).toFixed(2)} KiB`}
+  SavesList.innerHTML+=`<div onclick="setSelectedProgItem(this)" class="ProgItem" progname="${k}">${k}<span style='float:right'>${size}</span></div>`;
+ }
+
+ var t=0;l=localStorage;for(k of Object.keys(l)){t+=new TextEncoder().encode(l[k]).length*2};
+ VFSUsedSpaceBar.value=Math.ceil(t/1024);
+ VFSUsedSpaceBar.max=MaxLSSize;
+ VFSUsedSpaceText.v(`${(t/1024).toFixed(2)} KiB / ${MaxLSSize} KiB Max`);
+}
+reloadSavedPrograms();
+
+function setSelectedProgItem(ElRef){
+ SelectedSavedProgram.classList.remove('PISelected');
+ ElRef.classList.add('PISelected');
+ SelectedSavedProgram=ElRef;
+}
+
+function loadSelectedProgItem(){
+ const dat=localStorage[SelectedSavedProgram.getAttribute('progname')];
+ P3TImport(dat);
+}
+
+function rawLoadSelectedProgItem(){
+ const dat=localStorage[SelectedSavedProgram.getAttribute('progname')];
+ Includes={'main':dat,'Compiled':'','Exported':''};
+ CurrentInclude='main';
+ IncludeSel.innerHTML='<option value="main" selected>main</option><option value="Compiled">Compiled</option><option value="Exported">Exported</option>';
+ TextArea.value=dat;
+ textAreaUpdate();
+}
+
+function saveCurrentToProg(name){
+ let dat=retExportFMT();
+ localStorage[name]=dat;
+ reloadSavedPrograms();
+}
+
+var isRawNotExport=0;
+function rawSaveNewProg(){
+ isRawNotExport=1;
+ NameNewSave.QS('form').reset();
+ NameNewSave.showModal();
+}
+function saveNewProg(){
+ NameNewSave.QS('form').reset();
+ NameNewSave.showModal();
+}
+NameNewSave.EvListen('close',()=>{
+ if (NameNewSave.returnValue=='confirm'){
+  if (Object.keys(localStorage).includes(NewSaveName.value)){
+   ConfirmSaveOverwrite.showModal();
+  } else {
+   if(isRenameNotNew){
+    let tmpDat=localStorage[SelectedSavedProgram.getAttribute('progname')];
+    delete localStorage[SelectedSavedProgram.getAttribute('progname')];
+    localStorage[NewSaveName.value]=tmpDat;
+    isRenameNotNew=0; 
+   }else{
+    if (isRawNotExport){localStorage[NewSaveName.value]=TextArea.value;reloadSavedPrograms();return}
+    saveCurrentToProg(NewSaveName.value);
+   }
+   reloadSavedPrograms();
+  }
+ }
+})
+ConfirmSaveOverwrite.EvListen('close',()=>{
+ if (ConfirmSaveOverwrite.returnValue=='yes'){
+  if(isRenameNotNew){
+   let tmpDat=localStorage[SelectedSavedProgram.getAttribute('progname')];
+   delete localStorage[SelectedSavedProgram.getAttribute('progname')];
+   localStorage[NewSaveName.value]=tmpDat;
+   isRenameNotNew=0;
+   reloadSavedPrograms();
+  }else{
+   if (isRawNotExport){localStorage[NewSaveName.value]=TextArea.value;reloadSavedPrograms();return}
+   saveCurrentToProg(NewSaveName.value);
+  }
+ }
+})
+
+var isRenameNotNew=0;
+function renameSelectedProgItem(){
+ isRenameNotNew=1;
+ NewSaveName.v(SelectedSavedProgram.getAttribute('progname'))
+ NameNewSave.showModal();
+}
+
+function deleteSelectedProgItem(){
+ delete localStorage[SelectedSavedProgram.getAttribute('progname')];
+ reloadSavedPrograms();
+}
+
+function exportVFS(){
+ let out='';
+ for (const k of Object.keys(localStorage)){
+  if (k=='_LastSession'){continue}
+  out+=`${btoas(k)}:${localStorage[k]},`;
+ }
+ EITextBox.v(StrReplaceIdx(out,out.length-1,''));
+}
+
+ConfirmVFSOverwrite.EvListen('close',()=>{
+ if (ConfirmVFSOverwrite.returnValue=='yes'){
+  importVFS();
+ }
+})
+function importVFS(){
+ for(const k of Object.keys(localStorage)){delete localStorage[k]}
+ fsDat=EITextBox.v().split(',');
+ let tempArray=[];
+ for (let prog of fsDat){
+  prog=prog.split(':');
+  localStorage[atobs(prog[0])]=prog[1];
+ }
+}
+
+// Opens the import dialong.
+function importP3T(dat){
+ ImportP3T.QS('form').reset();
+ ImportP3T.showModal();
+}
+// Handles the import dialog.
+ImportP3T.EvListen('close',()=>{
+ if (ImportP3T.returnValue=='confirm'){
+  const dat=P3TData.value;
+  P3TImport(dat);
+ }
+});
+
+function LoadNewPage(){
+ const tab=open('about:blank','_blank');
+ tab.document.write(retCompiled());
+ tab.document.close();
+}
+
+// Loads main include and all included includes.
+function load(){
+ FRAME.srcdoc = retCompiled();
+}
+</script>
+
+</body>
+</html>
